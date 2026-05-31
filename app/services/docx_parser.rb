@@ -13,6 +13,24 @@ class DocxParser
 
   def self.parse(path) = new(path).parse
 
+  # Reconstructs the paragraph list from a stored raw_text string.
+  # Inverse of the join("\n\n") in #parse — used by GenerateArticleJob so it
+  # doesn't need to re-open the original file.
+  def self.paragraphs_from_raw_text(raw_text)
+    offset = 0
+    raw_text.split("\n\n").each_with_index.map do |text, i|
+      para = {
+        id:           "n#{i + 1}",
+        loc:          "¶ #{i + 1}",
+        text:,
+        offset_start: offset,
+        offset_end:   offset + text.length - 1
+      }
+      offset += text.length + 2
+      para
+    end
+  end
+
   def initialize(path)
     @path = path
   end
