@@ -139,7 +139,9 @@ module Api
     def build_groups(sections_jsonb, claims_by_ref)
       (sections_jsonb || []).each_with_index.map do |group, gi|
         sections = (group["sections"] || []).each_with_index.map do |section, si|
-          section.merge("claims" => claim_ids_for(claims_by_ref, "groups.#{gi}.sections.#{si}"))
+          section
+            .merge("claims" => claim_ids_for(claims_by_ref, "groups.#{gi}.sections.#{si}"))
+            .then { |s| s.key?("image_placeholder") ? s.merge("image" => s.delete("image_placeholder")) : s }
         end
         { "name" => group["name"], "sections" => sections }
       end
