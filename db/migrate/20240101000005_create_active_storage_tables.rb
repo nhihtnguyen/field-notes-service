@@ -11,7 +11,7 @@ class CreateActiveStorageTables < ActiveRecord::Migration[8.1]
       t.string   :checksum
       t.datetime :created_at,   null: false
     end
-    add_index :active_storage_blobs, [:key], unique: true
+    add_index :active_storage_blobs, [ :key ], unique: true
 
     create_table :active_storage_attachments do |t|
       t.string     :name,     null: false

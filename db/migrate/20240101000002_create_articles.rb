@@ -28,13 +28,13 @@ class CreateArticles < ActiveRecord::Migration[8.1]
       t.jsonb  :ethics_safety_notes,  default: []
 
       t.jsonb  :key_facts,            default: []
-        # Shape: [{ k:, v:, claim: }]
+      # Shape: [{ k:, v:, claim: }]
 
       t.jsonb  :faqs,                 default: []
-        # Shape: [{ q:, a: }]
+      # Shape: [{ q:, a: }]
 
       t.jsonb  :uncertain_claims,     default: []
-        # Contradictions + needs_review items land here for editor review
+      # Contradictions + needs_review items land here for editor review
 
       t.jsonb  :raw_llm_response
       t.jsonb  :original_llm_content
