@@ -16,6 +16,12 @@ gem "rack-cors"
 # Redis client — used by both Sidekiq and Rails.cache
 gem "redis", "~> 5.0"
 
+# Anthropic Claude API — structured generation (Phase 4)
+gem "anthropic"
+
+# Docx parsing — rubyzip unpacks the docx container; nokogiri is transitive (Phase 2)
+gem "rubyzip", "~> 2.3"
+
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false
 gem "kamal", require: false
@@ -26,4 +32,5 @@ group :development, :test do
   gem "bundler-audit", require: false
   gem "brakeman", require: false
   gem "rubocop-rails-omakase", require: false
+  gem "factory_bot_rails"
 end
