@@ -24,6 +24,9 @@ Rails.application.configure do
 
   config.active_storage.service = :test
 
+  # Use the :test adapter so perform_later doesn't touch Sidekiq/Redis in tests.
+  config.active_job.queue_adapter = :test
+
   # Render exception templates for rescuable exceptions and raise for other exceptions.
   config.action_dispatch.show_exceptions = :rescuable
 

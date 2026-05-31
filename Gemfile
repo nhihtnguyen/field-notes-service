@@ -20,7 +20,7 @@ gem "redis", "~> 5.0"
 gem "anthropic"
 
 # Docx parsing — rubyzip unpacks the docx container; nokogiri is transitive (Phase 2)
-gem "rubyzip", "~> 2.3"
+gem "rubyzip", "~> 2.3", require: "zip"
 
 gem "tzinfo-data", platforms: %i[ windows jruby ]
 gem "bootsnap", require: false

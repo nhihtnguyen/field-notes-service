@@ -49,6 +49,7 @@ class GenerateArticleJob < ApplicationJob
 
     job_rec.update!(status: "done", finished_at: Time.current,
                     token_usage: raw_response.usage.to_h)
+    document.update!(status: "ready")
 
   rescue Anthropic::Errors::APITimeoutError => e
     fail_job!(article, job_rec, document, "timeout", e)
@@ -72,7 +73,7 @@ class GenerateArticleJob < ApplicationJob
 
   def call_anthropic(notes_text, filename, attempt: 1)
     client = Anthropic::Client.new(
-      api_key:         ENV.fetch("ANTHROPIC_API_KEY"),
+      api_key:         ENV.fetch("ANTHROPIC_API_KEY", ""),
       max_retries:     0,    # we handle retries ourselves
       timeout:         180.0 # 3 min
     )
