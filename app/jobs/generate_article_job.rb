@@ -3,7 +3,7 @@ class GenerateArticleJob < ApplicationJob
 
   PROMPT_VERSION = "v1"
   DEFAULT_MODEL  = ENV.fetch("ANTHROPIC_MODEL", "claude-sonnet-4-6")
-  MAX_TOKENS     = 8_000
+  MAX_TOKENS     = 16_000
 
   # Raised when the LLM returns a valid HTTP response but without a tool_use block.
   # Triggers the one repair retry; on second failure the job is marked failed.
@@ -32,10 +32,8 @@ class GenerateArticleJob < ApplicationJob
 
     # 2. Single structured LLM pass (one repair retry built in)
     raw_response = call_anthropic(filtered_text, document.filename)
-    article_data = raw_response.content
-                               .find { |b| b.type == "tool_use" }
-                               .input
-                               .transform_keys(&:to_s)
+    raw_input    = raw_response.content.find { |b| b.type.to_s == "tool_use" }.input
+    article_data = raw_input.is_a?(String) ? JSON.parse(raw_input) : raw_input.transform_keys(&:to_s)
 
     # 3. Persist for audit before any post-processing
     article.update!(
@@ -73,21 +71,25 @@ class GenerateArticleJob < ApplicationJob
 
   def call_anthropic(notes_text, filename, attempt: 1)
     client = Anthropic::Client.new(
-      api_key:         ENV.fetch("ANTHROPIC_API_KEY", ""),
-      max_retries:     0,    # we handle retries ourselves
-      timeout:         180.0 # 3 min
+      api_key:     ENV.fetch("ANTHROPIC_API_KEY", ""),
+      max_retries: 0,    # we handle retries ourselves
+      timeout:     600.0 # 10 min — stream keeps connection alive; timeout is a safety net
     )
 
-    response = client.messages.create(
+    # Use streaming so the TCP connection stays alive during the long generation.
+    # Non-streaming times out waiting for the first byte when output is large.
+    stream = client.messages.stream(
       model:       DEFAULT_MODEL,
       system_:     system_prompt,
       messages:    [{ role: "user", content: user_message(notes_text, filename) }],
       max_tokens:  MAX_TOKENS,
       tools:       [ArticleSchema::TOOL],
       tool_choice: { type: "tool", name: "generate_article" }
-    )
+    ) { |_event| } # drain the stream; accumulated_message collects it
 
-    unless response.content.any? { |b| b.type == "tool_use" }
+    response = stream.accumulated_message
+
+    unless response.content.any? { |b| b.type.to_s == "tool_use" }
       raise GenerationError.new(
         "LLM returned no tool_use block (stop_reason=#{response.stop_reason})",
         "no_tool_use"
