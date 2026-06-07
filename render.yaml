@@ -16,6 +16,8 @@ services:
         value: warn
       - key: ANTHROPIC_API_KEY
         sync: false          # set manually in Render dashboard
+      - key: FRONTEND_ORIGIN
+        sync: false          # production frontend URL (e.g. Vercel deployment), set manually in Render dashboard
       - key: MAX_DAILY_GENERATIONS
         value: "10"
       - key: DATABASE_URL
