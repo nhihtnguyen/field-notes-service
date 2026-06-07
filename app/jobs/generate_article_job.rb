@@ -25,6 +25,8 @@ class GenerateArticleJob < ApplicationJob
                     model: DEFAULT_MODEL, prompt_version: PROMPT_VERSION)
     document.update!(status: "generating")
 
+    check_daily_generation_limit!(article, job_rec, document)
+
     # 1. Reconstruct + filter
     paragraphs    = DocxParser.paragraphs_from_raw_text(document.raw_text)
     filter        = InternalContentFilter.filter(paragraphs)
@@ -83,6 +85,7 @@ class GenerateArticleJob < ApplicationJob
       system_:     system_prompt,
       messages:    [{ role: "user", content: user_message(notes_text, filename) }],
       max_tokens:  MAX_TOKENS,
+      temperature: 0,
       tools:       [ArticleSchema::TOOL],
       tool_choice: { type: "tool", name: "generate_article" }
     ) { |_event| } # drain the stream; accumulated_message collects it
@@ -250,6 +253,30 @@ class GenerateArticleJob < ApplicationJob
   def source_needs_review?(excerpt, classified_paragraphs)
     return false if excerpt.blank?
     classified_paragraphs.any? { |p| p[:visibility] == "needs_review" && p[:text].include?(excerpt[0, 40]) }
+  end
+
+  # ── Daily generation limit ───────────────────────────────────────────────────
+
+  # Blocks the job before any LLM spend if the global daily cap is reached.
+  # Set MAX_DAILY_GENERATIONS env var (default: 10). Counter lives in Redis and
+  # expires after 25 hours so it always resets by the next calendar day.
+  def check_daily_generation_limit!(article, job_rec, document)
+    max   = ENV.fetch("MAX_DAILY_GENERATIONS", "10").to_i
+    key   = "gen_count:#{Date.today}"
+    redis = Redis.new(url: ENV.fetch("REDIS_URL", "redis://localhost:6379/0"))
+
+    count = redis.get(key).to_i
+    if count >= max
+      raise GenerationError.new(
+        "Daily generation limit of #{max} reached. Try again tomorrow.",
+        "daily_limit_exceeded"
+      )
+    end
+
+    redis.multi do |r|
+      r.incr(key)
+      r.expire(key, 25 * 3600)
+    end
   end
 
   # ── Failure handling ────────────────────────────────────────────────────────

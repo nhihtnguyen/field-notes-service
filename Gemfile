@@ -13,6 +13,9 @@ gem "dotenv-rails"
 # CORS for Vite/React frontend
 gem "rack-cors"
 
+# Per-IP upload rate limiting
+gem "rack-attack"
+
 # Redis client — used by both Sidekiq and Rails.cache
 gem "redis", "~> 5.0"
 

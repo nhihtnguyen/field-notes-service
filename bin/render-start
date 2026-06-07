@@ -1,0 +1,5 @@
+#!/bin/bash
+# Render free-tier workaround: run Sidekiq in background within the same dyno.
+# Not production-grade (one crash kills both), but fine for a demo.
+bundle exec sidekiq -C config/sidekiq.yml &
+bundle exec puma -C config/puma.rb

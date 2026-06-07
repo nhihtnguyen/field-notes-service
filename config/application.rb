@@ -40,6 +40,9 @@ module FieldNotesService
     # Active Job queue adapter — Sidekiq for async generation jobs
     config.active_job.queue_adapter = :sidekiq
 
+    # Per-IP upload throttling — see config/initializers/rack_attack.rb
+    config.middleware.use Rack::Attack
+
     # CORS — allow Vite dev server and production frontend
     config.middleware.insert_before 0, Rack::Cors do
       allow do

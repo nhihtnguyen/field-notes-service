@@ -1,0 +1,28 @@
+# Render deployment — single free web service running Puma + Sidekiq together.
+# Postgres: use Supabase (free) — set DATABASE_URL env var.
+# Redis: use Upstash (free) — set REDIS_URL env var.
+services:
+  - type: web
+    name: field-notes-service
+    env: ruby
+    plan: free
+    buildCommand: bundle install && bundle exec rails db:migrate
+    startCommand: bin/render-start
+    healthCheckPath: /up
+    envVars:
+      - key: RAILS_ENV
+        value: production
+      - key: RAILS_LOG_LEVEL
+        value: warn
+      - key: ANTHROPIC_API_KEY
+        sync: false          # set manually in Render dashboard
+      - key: MAX_DAILY_GENERATIONS
+        value: "10"
+      - key: DATABASE_URL
+        sync: false          # Supabase connection string
+      - key: REDIS_URL
+        sync: false          # Upstash Redis URL
+      - key: RAILS_MASTER_KEY
+        sync: false          # from backend/config/master.key
+      - key: SECRET_KEY_BASE
+        generateValue: true
