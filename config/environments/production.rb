@@ -9,6 +9,10 @@ Rails.application.configure do
   # Eager load code on boot for better performance and memory savings (ignored by Rake tasks).
   config.eager_load = true
 
+  # MVP: local disk storage (Render's filesystem is ephemeral — files won't survive
+  # restarts/redeploys). Production path is S3; see the :amazon block in storage.yml.
+  config.active_storage.service = :local
+
   # Full error reports are disabled.
   config.consider_all_requests_local = false
 
