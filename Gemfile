@@ -17,7 +17,7 @@ gem "rack-cors"
 gem "rack-attack"
 
 # Redis client — used by both Sidekiq and Rails.cache
-gem "redis", "~> 5.0"
+gem "redis", "~> 6.0"
 
 # Anthropic Claude API — structured generation (Phase 4)
 gem "anthropic"
