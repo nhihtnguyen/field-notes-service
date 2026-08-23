@@ -5,7 +5,7 @@ gem "pg", "~> 1.1"
 gem "puma", ">= 5.0"
 
 # Background jobs — Sidekiq + Redis per CLAUDE.md §7
-gem "sidekiq", "~> 7.0"
+gem "sidekiq", "~> 8.1"
 
 # Env var management
 gem "dotenv-rails"
